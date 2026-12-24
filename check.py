@@ -5,7 +5,7 @@ fl = lambda t: t.replace(minute=t.minute//30*30, second=0, microsecond=0)
 for p in sorted(glob.glob(D+'/log/*.csv')):
     for r in csv.reader(open(p)):
         s = ok.setdefault(fl(dt.datetime.fromisoformat(r[0])), set())
-        if r[3] in ('ok', 'not_yet'): s.add((r[1], r[2]))
+        if r[3] in ('ok', 'not_yet', 'empty'): s.add((r[1], r[2]))
 S = sorted(ok)
 first = {}
 for s in S:

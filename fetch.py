@@ -21,6 +21,7 @@ def sources(d):
          'shikoku': (Y+'keikaku_today.csv', Y+'yosoku_today.csv', Y+'jisseki_today.csv'),
          'kyushu': tuple(f'https://www.kyuden.co.jp/td_power_usages/csv/kouhyo/imbalance/{n}110_TSO9_0_{d}.csv' for n in (23, 21, 22))}
     s = [(a, [(k, u, None) for k, u in zip(('plan', 'forecast', 'actual'), v)]) for a, v in U.items()]
+    s[2][1].extend((k, T+f'ONCE_{n}.csv', None) for k, n in (('plan_next', 'BGKEI'), ('forecast_next', 'YOSOKU')))  # Tokyo's next-day files; header only until filled
     s.append(('chugoku', [(k, G, f'{d}_{m}_chugoku.csv') for k, m in (('plan', 'bgkeikaku'), ('forecast', 'yosoku'), ('actual', 'jiseki'))]))
     return s
 def outlook():
@@ -100,9 +101,10 @@ def save(area, kind, rc, b, t, url):
     if kind == 'actual' and t.hour < 2 and rc in ('http404', 'nomember'): st = 'not_yet'  # the first actual file of a day appears between 00:20 and 01:25
     elif rc or not b: st = f'error:{rc}'
     else:
-        if kind in ('plan', 'forecast', 'actual'):
+        if kind in ('plan', 'forecast', 'actual', 'plan_next', 'forecast_next'):
           try:
-              x = next(l for l in csv.reader(io.StringIO(b.decode('cp932', 'replace'))) if l and l[0][:2] == '20'); upd = x[0]+' '+x[1]
+              q = list(csv.reader(io.StringIO(b.decode('cp932', 'replace')))); i = next(i for i, l in enumerate(q) if l and l[0][:2] == '20'); upd = q[i][0]+' '+q[i][1]
+              if kind.endswith('_next') and q[i+1][0][:2] == '日付' and not any(any(l[4:]) for l in q[i+2:]): st = 'empty'  # published without values
           except Exception: st = 'error:format'
         if kind.startswith('reserve'):
             m = re.search(rb'(\d{4}/\d\d/\d\d \d\d:\d\d) UPDATE', b[:60]); upd = m[1].decode() if m else ''
@@ -119,7 +121,7 @@ now = dt.datetime.now(JST)
 LAST = {}; DONE = set(); bad = 0  # files saved in the last two log days; (area, kind) done today; failed HJKS tries today
 for q in sorted(glob.glob(D+'/log/*.csv'))[-2:]:
     for r in csv.reader(open(q)):
-        if r[3] == 'ok':
+        if r[3] in ('ok', 'empty'):
             LAST[r[1], r[2], r[6]] = r[7]
             if r[0][:10] == f'{now:%Y-%m-%d}': DONE.add((r[1], r[2]))
         elif r[2] == 'hjks' and r[0][:10] == f'{now:%Y-%m-%d}': bad += 1
@@ -139,4 +141,4 @@ with ThreadPoolExecutor(10) as ex: R = sum(ex.map(area_rows, jobs), [])
 os.makedirs(D+'/log', exist_ok=True)
 with open(f'{D}/log/{now:%Y%m%d}.csv', 'a', newline='') as f: csv.writer(f).writerows(R)
 for r in R: print(*r)
-print('SAVED %d/%d' % (sum(r[3] == 'ok' for r in R), sum(r[3] != 'not_yet' for r in R)))
+print('SAVED %d/%d' % (sum(r[3] in ('ok', 'empty') for r in R), sum(r[3] != 'not_yet' for r in R)))
