@@ -24,9 +24,10 @@ def sources(d):
     s.append(('chugoku', [(k, G, f'{d}_{m}_chugoku.csv') for k, m in (('plan', 'bgkeikaku'), ('forecast', 'yosoku'), ('actual', 'jiseki'))]))
     return s
 def outlook():
-    """Curtailment outlook for today, tomorrow and the day after: pages are overwritten and not archived. Tokyo refuses automated access to its page, so it is left out."""
+    """Curtailment outlook for today, tomorrow and the day after: pages are overwritten and not archived. Tokyo: tomorrow to three days ahead."""
     return {'hokkaido': 'https://denkiyoho.hepco.co.jp/renewable_energy_output_control_forecast.html',
             'tohoku': 'https://setsuden.nw.tohoku-epco.co.jp/common/demand/seigyo_mitoshi.gif',
+            'tokyo': 'https://www.tepco.co.jp/forecast/html/images/saiene_mitoshi_jukyu.csv',
             'chubu': 'https://powergrid.chuden.co.jp/denki_yoho_content_data/saiene_shutsuryoku_seigyo.csv',
             'hokuriku': 'https://www.rikuden.co.jp/nw/denki-yoho/', 'kansai': 'https://www.kansai-td.co.jp/yamasou/saiene_mitoshi.csv',
             'chugoku': 'https://www.energia.co.jp/nw/jukyuu/denkiyohou.html', 'kyushu': 'https://www.kyuden.co.jp/td_power_usages/pc.html',

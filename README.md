@@ -1,6 +1,6 @@
 # Area supply/demand snapshots
 Saves the public same-day plan, forecast and actual files of Japanese transmission operators every 30 minutes, with the fetch time.
-Also saved every run: the curtailment outlook of eight operators and the current month's national imbalance price.
+Also saved every run: the curtailment outlook of the nine operators and the current month's national imbalance price.
 Also every run: the OCCTO wide-area reserve forecast for today and tomorrow. Once a day from 18:15 JST: the same for two days ahead.
 Once a day from 09:40 JST: the HJKS outage list, in full once a month and as the difference from the last full list on other days (`+` added or changed, `-` gone).
 A file identical to the last saved one is not stored again; its log line gives the path of the earlier copy.
