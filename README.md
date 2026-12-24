@@ -8,6 +8,7 @@ Once a day from 05:00 JST: supply by fuel, yesterday's final actual file and the
 Period: from 2026-12-24, no end date. To stop, disable the `snapshot` workflow on the Actions tab.
 
 - `fetch.py`: one run. Files go to `raw/<date>/<HHMM>_<area>_<kind>.csv.gz`, one log line per file to `log/<date>.csv`.
+- Log status: `ok`, `not_yet` (before 02:00 JST the operator has not published the day's first actual file; not counted as a failure) or `error:<reason>`.
 - `check.py`: lists half-hour slots with a missing or partial run.
 - Sources: the operators' sites, imbalanceprices-cs.jp, OCCTO (web-kohyo.occto.or.jp; unedited CSV) and JEPX (hjks.jepx.or.jp; the daily difference files are derived from its list).
 - The files belong to their publishers. See each operator's site for the terms and the latest version.

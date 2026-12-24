@@ -79,8 +79,8 @@ def daily(today):
         L.append(('chubu', 'fuelmix_lastmonth', f'https://powergrid.chuden.co.jp/denki_yoho_content_data/eria_jukyu_{fy}.zip', f'eria_jukyu_{p[:6]}_04.csv'))
     return L
 def curl(url, *a):
-    r = subprocess.run(['curl', '-sS', '-f', '-L', '-m', '30', '--retry', '3', '--retry-all-errors', '--retry-delay', '5', *a, url], capture_output=True)
-    return r.returncode, r.stdout
+    r = subprocess.run(['curl', '-sS', '-f', '-L', '-m', '30', '--retry', '3', '--retry-all-errors', '--retry-delay', '5', '-w', '%{http_code}', *a, url], capture_output=True)
+    return f'http{r.stdout[-3:].decode()}' if r.returncode == 22 else r.returncode, r.stdout[:-3]
 def area_rows(x):
     """One area at a time, its files one after another; a zip shared by several kinds is downloaded once."""
     area, L = x; got = {}; out = []
@@ -90,13 +90,15 @@ def area_rows(x):
         rc, b, t = got[url]
         if member and not rc:
             try: b = zipfile.ZipFile(io.BytesIO(b)).read(member)
+            except KeyError: rc, b = 'nomember', b''
             except Exception: rc, b = 'zip', b''
         if kind == 'hjks' and not rc: kind, b = hjks_part(b, t)
         out.append(save(area, kind, rc, b, t, url))
     return out
 def save(area, kind, rc, b, t, url):
     upd = ''; st = 'ok'; p = ''
-    if rc or not b: st = f'error:{rc}'
+    if kind == 'actual' and t.hour < 2 and rc in ('http404', 'nomember'): st = 'not_yet'  # the first actual file of a day appears between 00:20 and 01:25
+    elif rc or not b: st = f'error:{rc}'
     else:
         if kind in ('plan', 'forecast', 'actual'):
           try:
@@ -137,4 +139,4 @@ with ThreadPoolExecutor(10) as ex: R = sum(ex.map(area_rows, jobs), [])
 os.makedirs(D+'/log', exist_ok=True)
 with open(f'{D}/log/{now:%Y%m%d}.csv', 'a', newline='') as f: csv.writer(f).writerows(R)
 for r in R: print(*r)
-print('SAVED %d/%d' % (sum(r[3] == 'ok' for r in R), len(R)))
+print('SAVED %d/%d' % (sum(r[3] == 'ok' for r in R), sum(r[3] != 'not_yet' for r in R)))
