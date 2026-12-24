@@ -1,6 +1,7 @@
 # Area supply/demand snapshots
 Saves the public same-day plan, forecast and actual files of Japanese transmission operators every 30 minutes, with the fetch time.
-Also saved: the curtailment outlook of eight operators (every run), and once a day the generation by fuel and the national imbalance price and calculation basis.
+Also saved every run: the curtailment outlook of eight operators and the current month's national imbalance price.
+Once a day from 05:00 JST: supply by fuel, yesterday's final actual file and the imbalance price basis; on days 1 to 7 also last month's files. A failed daily file is tried again in the next run.
 Period: 2026-12-24 to 2027-01-07 14:00 JST; the workflow disables itself afterwards.
 
 - `fetch.py`: one run. Files go to `raw/<date>/<HHMM>_<area>_<kind>.csv.gz`, one log line per file to `log/<date>.csv`.

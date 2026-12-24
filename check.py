@@ -10,7 +10,7 @@ S = sorted(ok)
 first = {}
 for s in S:
     for k in ok[s]:
-        if k[1] in ('plan', 'forecast', 'actual', 'outlook'): first.setdefault(k, s)
+        if k[1] in ('plan', 'forecast', 'actual', 'outlook', 'imbalance_price'): first.setdefault(k, s)
 t = S[0]; e = min(fl(dt.datetime.now(JST)), dt.datetime(2027, 1, 7, 13, 30, tzinfo=JST)); n = m = 0
 while t <= e:
     n += 1; miss = {k for k, s in first.items() if s <= t}-ok.get(t, set())
