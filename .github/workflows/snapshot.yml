@@ -1,0 +1,36 @@
+name: snapshot
+on:
+  schedule:
+    - cron: "19,49 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write   # only used to disable this workflow after the end date
+concurrency:
+  group: snapshot
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Stop after the end date (2027-01-07 14:00 JST)
+        id: end
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(date +%s)" -gt "$(date -d '2027-01-07T14:00:00+09:00' +%s)" ]; then
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/snapshot.yml/disable"
+            echo "done=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.end.outputs.done != 'true'
+      - name: Fetch and commit
+        if: steps.end.outputs.done != 'true'
+        run: |
+          python3 fetch.py | tee out.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add raw log
+          git commit -qm "Snapshot $(TZ=Asia/Tokyo date +'%Y-%m-%d %H:%M JST')"
+          git push -q || { git pull -q --rebase && git push -q; }
+          tail -1 out.txt | awk '{split($2,a,"/"); exit !($1=="SAVED" && a[1]==a[2])}'
