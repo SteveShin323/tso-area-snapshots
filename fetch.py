@@ -1,5 +1,5 @@
 """Save same-day operator forecast / BG plan / actual files and the curtailment outlook once, OCCTO reserve forecasts, plus some files once a day (public pages, no login).
-Run every 30 min at :19 and :49 JST. Files: raw/<YYYYMMDD>/<HHMM>_<area>_<kind>.csv.gz (fetch time, JST).
+Run every 30 min at :18 and :48 JST. Files: raw/<YYYYMMDD>/<HHMM>_<area>_<kind>.csv.gz (fetch time, JST).
 A file identical to the last saved one is not stored again; its log line points to the earlier path.
 Log: log/<YYYYMMDD>.csv, one line per file per run. check.py lists missed runs."""
 import glob, gzip, zipfile, hashlib, os, re, subprocess, tempfile, csv, io, datetime as dt
