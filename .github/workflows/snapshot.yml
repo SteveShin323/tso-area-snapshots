@@ -1,7 +1,7 @@
 name: snapshot
 on:
   schedule:
-    - cron: "19,49 * * * *"
+    - cron: "18,48 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
