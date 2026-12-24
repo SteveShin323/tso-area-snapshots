@@ -1,10 +1,10 @@
 """Save same-day operator forecast / BG plan / actual files and the curtailment outlook once, plus some files once a day (public pages, no login).
 Run every 30 min at :19 and :49 JST. Files: raw/<YYYYMMDD>/<HHMM>_<area>_<kind>.csv.gz (fetch time, JST).
 Log: log/<YYYYMMDD>.csv, one line per file per run. check.py lists missed runs."""
-import sys, glob, gzip, zipfile, hashlib, os, subprocess, csv, io, datetime as dt
+import glob, gzip, zipfile, hashlib, os, subprocess, csv, io, datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 D = os.path.dirname(os.path.abspath(__file__))
-JST = dt.timezone(dt.timedelta(hours=9)); END = dt.datetime(2027, 1, 7, 14, 0, tzinfo=JST)
+JST = dt.timezone(dt.timedelta(hours=9))
 def sources(d):
     """(area, kind, url[, zip member]) for supply day d (YYYYMMDD)."""
     T = 'https://www.tepco.co.jp/forecast/html/images/AREA_'; C = 'https://powergrid.chuden.co.jp/denki_yoho_content_data/keito_'
@@ -83,7 +83,6 @@ def save(area, kind, rc, b, t, url):
         with open(f'{D}/{p}', 'wb') as f: f.write(gzip.compress(b, mtime=0))
     return [t.isoformat(timespec='seconds'), area, kind, st, upd, len(b), hashlib.sha256(b).hexdigest()[:12], p]
 now = dt.datetime.now(JST)
-if now > END: print('FINISHED: collection period is over, nothing saved'); sys.exit()
 jobs = dict(sources(f'{now:%Y%m%d}'))
 for a, u in outlook().items(): jobs[a].append(('outlook', u, None))
 jobs['national'] = [('imbalance_price', f'{IMB}price/{now:%Y%m}/', None)]
