@@ -47,7 +47,7 @@ def fuelmix(d):
             'kyushu': f'https://www.kyuden.co.jp/td_area_jukyu/csv/eria_jukyu_{m}_09.csv'}
 IMB = 'https://www.imbalanceprices-cs.jp/api/1.0/imb/'
 def reserve(kind, a, b):
-    """OCCTO wide-area reserve CSV for supply days a to b: kind 02 = next day and same day, 05 = two days ahead."""
+    """OCCTO wide-area reserve CSV for supply days a to b: kind 02 = next day and same day, 05 = two days ahead, 06 = planned flow and spare capacity of the interties, two days ahead."""
     return f'https://web-kohyo.occto.or.jp/kks-web-public/download/downloadCsv?jhSybt={kind}&tgtYmdFrom={a:%Y/%m/%d}&tgtYmdTo={b:%Y/%m/%d}'
 HJKS = 'https://hjks.jepx.or.jp/hjks/outages'
 def hjks():
@@ -131,6 +131,9 @@ jobs['national'] = [('imbalance_price', f'{IMB}price/{now:%Y%m}/', None)]
 one = dt.timedelta(days=1); today = now.date()
 jobs['occto'] = [('reserve_day', reserve('02', today, today+one), None)]
 if (now.hour, now.minute) >= (18, 15) and ('occto', 'reserve_d2') not in DONE: jobs['occto'].append(('reserve_d2', reserve('05', today+2*one, today+2*one), None))
+if (now.hour, now.minute) >= (18, 15) and ('occto', 'reserve_ties_d2') not in DONE: jobs['occto'].append(('reserve_ties_d2', reserve('06', today+2*one, today+2*one), None))
+if (6, 0) <= (now.hour, now.minute) < (7, 15):  # last version before the 07:15 forecast deadline
+    jobs['occto'] += [(k, reserve(n, today+one, today+one), None) for k, n in (('reserve_d2_am', '05'), ('reserve_ties_d2_am', '06')) if ('occto', k) not in DONE]
 if now.hour >= 5:  # a file that failed is tried again in the next run
     for a, k, u, m in daily(now.date()):
         if (a, k) not in DONE: jobs[a].append((k, u, m))
