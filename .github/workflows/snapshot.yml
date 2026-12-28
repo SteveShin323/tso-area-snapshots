@@ -32,8 +32,8 @@ jobs:
           echo 'log/*.csv merge=union' >> .git/info/attributes  # keep the lines of both sides
           sync() { timeout 120 git pull -q --rebase || { git rebase --abort 2>/dev/null; return 1; }; }
           push() { for i in $(seq $1); do timeout 120 git push -q && return 0; sleep 10; sync; done; return 1; }
-          for i in $(seq 10); do sync && break; [ $i = 10 ] && { echo "::error::first git pull failed"; exit 1; }; sleep 30; done
           end=$(( $(date +%s) + MINUTES * 60 )); bad=0
+          for i in $(seq 10); do sync && break; [ $i = 10 ] && { echo "::error::first git pull failed"; exit 1; }; sleep 30; done
           while :; do
             now=$(date +%s); left=$(( 1800 - (now - 1080) % 1800 ))
             [ $left -lt 60 ] && { sleep $left; now=$(date +%s); }
