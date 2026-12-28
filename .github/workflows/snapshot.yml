@@ -1,5 +1,5 @@
 name: snapshot
-# One run keeps saving at :18 and :48 for about 5.5 hours, because GitHub starts scheduled runs late or not at all.
+# One run keeps saving at :18 and :48 for more than 5 hours, because GitHub starts scheduled runs late or not at all.
 # A run started meanwhile waits in the concurrency group and takes over when this one ends.
 on:
   schedule:
@@ -7,12 +7,12 @@ on:
   workflow_dispatch:
     inputs:
       minutes:
-        description: How long to keep saving (0 = one save, at most 330)
-        default: "330"
+        description: How long to keep saving (0 = one save, at most 320)
+        default: "320"
 permissions:
   contents: write
 concurrency:
-  group: snapshot-${{ github.ref }}
+  group: ${{ github.ref == 'refs/heads/main' && 'snapshot' || github.ref }}
   cancel-in-progress: false
 jobs:
   snapshot:
@@ -22,30 +22,35 @@ jobs:
       - uses: actions/checkout@v4
       - name: Fetch and commit every half hour
         env:
-          MINUTES: ${{ inputs.minutes || '330' }}
+          MINUTES: ${{ inputs.minutes || '320' }}
         run: |
           set +e
+          [[ $MINUTES =~ ^[0-9]{1,3}$ ]] || { echo "::error::minutes must be a number"; exit 1; }
+          MINUTES=$((10#$MINUTES)); [ $MINUTES -gt 320 ] && MINUTES=320
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          sync() { git pull -q --rebase || { git rebase --abort 2>/dev/null; return 1; }; }
-          end=$(( $(date +%s) + (MINUTES > 330 ? 330 : MINUTES) * 60 )); bad=0
+          echo 'log/*.csv merge=union' >> .git/info/attributes  # keep the lines of both sides
+          sync() { timeout 120 git pull -q --rebase || { git rebase --abort 2>/dev/null; return 1; }; }
+          push() { for i in $(seq $1); do timeout 120 git push -q && return 0; sleep 10; sync; done; return 1; }
+          for i in $(seq 10); do sync && break; [ $i = 10 ] && { echo "::error::first git pull failed"; exit 1; }; sleep 30; done
+          end=$(( $(date +%s) + MINUTES * 60 )); bad=0
           while :; do
+            now=$(date +%s); left=$(( 1800 - (now - 1080) % 1800 ))
+            [ $left -lt 60 ] && { sleep $left; now=$(date +%s); }
+            slot=$(( now - (now - 1080) % 1800 ))  # the last :18 or :48
             sync || echo "::warning::git pull failed"
-            now=$(date +%s); slot=$(( now - (now - 1080) % 1800 ))  # the last :18 or :48
             last=$(tail -qn 1 log/*.csv | cut -d, -f1 | sort | tail -1); last=$(date -d "$last" +%s) || last=0
             if [ "$last" -ge "$slot" ]; then echo "$(TZ=Asia/Tokyo date +%H:%M) already saved"
             else
-              timeout 480 python3 fetch.py | tee "$RUNNER_TEMP/out.txt"
-              tail -1 "$RUNNER_TEMP/out.txt" | awk '{split($2,a,"/"); exit !($1=="SAVED" && a[1]==a[2])}' || { bad=$((bad+1)); echo "::warning::incomplete save"; }
+              timeout 840 python3 fetch.py | tee "$RUNNER_TEMP/out.txt"
+              tail -1 "$RUNNER_TEMP/out.txt" | awk '{split($2,a,"/"); ok=($1=="SAVED" && a[1]==a[2])} END{exit !ok}' || { bad=$((bad+1)); echo "::warning::incomplete save"; }
               git add raw log
               git commit -qm "Snapshot $(TZ=Asia/Tokyo date +'%Y-%m-%d %H:%M JST')"
-              pushed=0
-              for i in 1 2 3; do git push -q && { pushed=1; break; }; sleep 10; sync; done
-              [ $pushed = 1 ] || { bad=$((bad+1)); echo "::warning::push failed, the next save tries again"; }
+              push 3 || echo "::warning::push failed, the next save tries again"
             fi
             next=$(( slot + 1800 )); now=$(date +%s)
             [ $next -gt $end ] && break
             [ $next -gt $now ] && sleep $(( next - now ))
           done
-          git fetch -q && [ "$(git rev-list --count '@{u}..')" = 0 ] || { echo "::error::some saves were not pushed"; exit 1; }
-          [ $bad = 0 ] || { echo "::error::$bad incomplete saves or failed pushes"; exit 1; }
+          push 5 || { echo "::error::some saves were not pushed"; exit 1; }
+          [ $bad = 0 ] || { echo "::error::$bad incomplete saves"; exit 1; }

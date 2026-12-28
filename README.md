@@ -5,7 +5,7 @@ Also every run: the OCCTO wide-area reserve forecast for today and tomorrow. Onc
 Once a day from 09:40 JST: the HJKS outage list, in full once a month and as the difference from the last full list on other days (`+` added or changed, `-` gone).
 A file identical to the last saved one is not stored again; its log line gives the path of the earlier copy.
 Once a day from 05:00 JST: supply by fuel, yesterday's final actual file and the imbalance price basis; on days 1 to 7 also last month's files. A failed daily file is tried again in the next run.
-GitHub starts scheduled runs late or skips them, so one run keeps saving every 30 minutes for about 5.5 hours; a run started meanwhile waits and takes over.
+GitHub starts scheduled runs late or skips them, so one run keeps saving every 30 minutes for more than 5 hours; a run started meanwhile waits and takes over.
 Period: from 2026-12-24, no end date. To stop, disable the `snapshot` workflow on the Actions tab and cancel the run in progress and any waiting run.
 
 - `fetch.py`: one run. Files go to `raw/<date>/<HHMM>_<area>_<kind>.csv.gz`, one log line per file to `log/<date>.csv`.
