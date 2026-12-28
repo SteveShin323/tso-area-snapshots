@@ -80,7 +80,7 @@ def daily(today):
         L.append(('chubu', 'fuelmix_lastmonth', f'https://powergrid.chuden.co.jp/denki_yoho_content_data/eria_jukyu_{fy}.zip', f'eria_jukyu_{p[:6]}_04.csv'))
     return L
 def curl(url, *a):
-    r = subprocess.run(['curl', '-sS', '-f', '-L', '-m', '30', '--retry', '3', '--retry-all-errors', '--retry-delay', '5', '-w', '%{http_code}', *a, url], capture_output=True)
+    r = subprocess.run(['curl', '-sS', '-f', '-L', '-m', '30', '--retry', '3', '--retry-all-errors', '--retry-delay', '5', '--retry-max-time', '40', '-w', '%{http_code}', *a, url], capture_output=True)
     return f'http{r.stdout[-3:].decode()}' if r.returncode == 22 else r.returncode, r.stdout[:-3]
 def area_rows(x):
     """One area at a time, its files one after another; a zip shared by several kinds is downloaded once."""
