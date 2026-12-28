@@ -737,3 +737,43 @@
 2026-12-28T16:48:02+09:00,chugoku,outlook,ok,,17329,69cbc3df67c1,raw/20261228/1648_chugoku_outlook.html.gz
 2026-12-28T16:48:02+09:00,national,imbalance_price,ok,,329682,f99964173615,raw/20261228/1648_national_imbalance_price.csv.gz
 2026-12-28T16:48:03+09:00,occto,reserve_day,ok,2026/12/28 16:28,53566,8bab9c5e6ce6,raw/20261228/1648_occto_reserve_day.csv.gz
+2026-12-28T17:18:01+09:00,hokkaido,plan,ok,20261228 17:12:03,2382,9e51fd3128e6,raw/20261228/1718_hokkaido_plan.csv.gz
+2026-12-28T17:18:01+09:00,hokkaido,forecast,ok,20261228 17:12:05,2378,bdd50aaff931,raw/20261228/1718_hokkaido_forecast.csv.gz
+2026-12-28T17:18:02+09:00,hokkaido,actual,ok,20261228 17:12:01,2097,9e8e60414be6,raw/20261228/1718_hokkaido_actual.csv.gz
+2026-12-28T17:18:02+09:00,hokkaido,outlook,ok,,13316,bca8aaa8d456,raw/20261228/1718_hokkaido_outlook.html.gz
+2026-12-28T17:18:01+09:00,tohoku,plan,ok,20261228 17:12:51,2543,a322a3f8a944,raw/20261228/1718_tohoku_plan.csv.gz
+2026-12-28T17:18:02+09:00,tohoku,forecast,ok,20261228 17:12:51,2543,238fb0e72ead,raw/20261228/1718_tohoku_forecast.csv.gz
+2026-12-28T17:18:03+09:00,tohoku,actual,ok,20261228 17:17:50,2261,5a02e1f5cd67,raw/20261228/1718_tohoku_actual.csv.gz
+2026-12-28T17:18:05+09:00,tohoku,outlook,ok,,43284,c98b53293e85,raw/20261228/1718_tohoku_outlook.gif.gz
+2026-12-28T17:18:00+09:00,tokyo,plan,ok,20261228 16:42:43,2552,4c80fa013cb4,raw/20261228/1718_tokyo_plan.csv.gz
+2026-12-28T17:18:01+09:00,tokyo,forecast,ok,20261228 16:42:43,2550,c7156bc1498c,raw/20261228/1718_tokyo_forecast.csv.gz
+2026-12-28T17:18:01+09:00,tokyo,actual,ok,20261228 17:05:06,2202,0bb3c77b361e,raw/20261228/1718_tokyo_actual.csv.gz
+2026-12-28T17:18:01+09:00,tokyo,plan_next,ok,20261228 16:57:09,2537,8c03758d528f,raw/20261228/1718_tokyo_plan_next.csv.gz
+2026-12-28T17:18:01+09:00,tokyo,forecast_next,ok,20261228 16:57:09,2536,d57660682c6a,raw/20261228/1718_tokyo_forecast_next.csv.gz
+2026-12-28T17:18:02+09:00,tokyo,outlook,ok,,242,63f3fd93bbfc,raw/20261228/1718_tokyo_outlook.csv.gz
+2026-12-28T17:18:01+09:00,chubu,plan,ok,2026/12/28 17:10:17,2499,d58d2d53b865,raw/20261228/1718_chubu_plan.csv.gz
+2026-12-28T17:18:01+09:00,chubu,forecast,ok,2026/12/28 17:15:29,2500,88b60dee5b72,raw/20261228/1718_chubu_forecast.csv.gz
+2026-12-28T17:18:02+09:00,chubu,actual,ok,2026/12/28 16:57:17,2216,7c48d9a21c01,raw/20261228/1718_chubu_actual.csv.gz
+2026-12-28T17:18:02+09:00,chubu,outlook,ok,,88,d9cbbb273097,raw/20261228/1718_chubu_outlook.csv.gz
+2026-12-28T17:18:01+09:00,hokuriku,plan,ok,2026/12/28 16:51:09,2543,a0ce8081ca63,raw/20261228/1718_hokuriku_plan.csv.gz
+2026-12-28T17:18:01+09:00,hokuriku,forecast,ok,2026/12/28 16:51:30,2545,27579a4f59c9,raw/20261228/1718_hokuriku_forecast.csv.gz
+2026-12-28T17:18:01+09:00,hokuriku,actual,ok,2026/12/28 16:51:15,2258,ef283373881b,raw/20261228/1718_hokuriku_actual.csv.gz
+2026-12-28T17:18:01+09:00,hokuriku,outlook,ok,,28119,96928194254c,raw/20261228/1718_hokuriku_outlook.html.gz
+2026-12-28T17:18:00+09:00,kansai,plan,ok,2026/12/28 16:43:12,2530,fd623e7146d3,raw/20261228/1718_kansai_plan.csv.gz
+2026-12-28T17:18:01+09:00,kansai,forecast,ok,2026/12/28 16:43:12,2528,e062e35add87,raw/20261228/1718_kansai_forecast.csv.gz
+2026-12-28T17:18:01+09:00,kansai,actual,ok,2026/12/28 16:43:12,2250,996ef0a022aa,raw/20261228/1718_kansai_actual.csv.gz
+2026-12-28T17:18:01+09:00,kansai,outlook,ok,,50,a89e21b29874,raw/20261228/1718_kansai_outlook.csv.gz
+2026-12-28T17:18:01+09:00,shikoku,plan,ok,20261228 17:15:00,2387,7432c99d2f31,raw/20261228/1718_shikoku_plan.csv.gz
+2026-12-28T17:18:01+09:00,shikoku,forecast,ok,20261228 17:14:47,2381,f376d6a3d1f2,raw/20261228/1718_shikoku_forecast.csv.gz
+2026-12-28T17:18:01+09:00,shikoku,actual,ok,20261228 17:15:04,2117,85a0b6335b45,raw/20261228/1718_shikoku_actual.csv.gz
+2026-12-28T17:18:02+09:00,shikoku,outlook,ok,,10661,f3563d85e44f,raw/20261228/1718_shikoku_outlook.html.gz
+2026-12-28T17:18:01+09:00,kyushu,plan,ok,20261228 17:05:01,2446,8be4b65bd49a,raw/20261228/1718_kyushu_plan.csv.gz
+2026-12-28T17:18:02+09:00,kyushu,forecast,ok,20261228 17:05:00,2443,e088db66b704,raw/20261228/1718_kyushu_forecast.csv.gz
+2026-12-28T17:18:02+09:00,kyushu,actual,ok,20261228 17:05:00,1763,e0b76f4e326f,raw/20261228/1718_kyushu_actual.csv.gz
+2026-12-28T17:18:03+09:00,kyushu,outlook,ok,,117057,8cf19a5a5fb7,raw/20261228/1718_kyushu_outlook.html.gz
+2026-12-28T17:18:01+09:00,chugoku,plan,ok,20261228 16:45:10,2377,b0f379bf0025,raw/20261228/1718_chugoku_plan.csv.gz
+2026-12-28T17:18:01+09:00,chugoku,forecast,ok,20261228 16:50:04,2380,fd8157f03046,raw/20261228/1718_chugoku_forecast.csv.gz
+2026-12-28T17:18:01+09:00,chugoku,actual,ok,20261228 17:10:04,2154,af72906d4d24,raw/20261228/1718_chugoku_actual.csv.gz
+2026-12-28T17:18:02+09:00,chugoku,outlook,ok,,17329,b205728c3f0e,raw/20261228/1718_chugoku_outlook.html.gz
+2026-12-28T17:18:02+09:00,national,imbalance_price,ok,,329933,f64d16fd79da,raw/20261228/1718_national_imbalance_price.csv.gz
+2026-12-28T17:18:02+09:00,occto,reserve_day,ok,2026/12/28 16:58,53775,aada8b7651da,raw/20261228/1718_occto_reserve_day.csv.gz
