@@ -11,6 +11,7 @@ on:
         default: "320"
 permissions:
   contents: write
+  actions: write  # lets a run queue the next one
 concurrency:
   group: ${{ github.ref == 'refs/heads/main' && 'snapshot' || github.ref }}
   cancel-in-progress: false
@@ -32,7 +33,7 @@ jobs:
           echo 'log/*.csv merge=union' >> .git/info/attributes  # keep the lines of both sides
           sync() { timeout 120 git pull -q --rebase || { git rebase --abort 2>/dev/null; return 1; }; }
           push() { for i in $(seq $1); do timeout 120 git push -q && return 0; sleep 10; sync; done; return 1; }
-          end=$(( $(date +%s) + MINUTES * 60 )); bad=0
+          end=$(( $(date +%s) + MINUTES * 60 )); bad=0; queued=0
           for i in $(seq 10); do sync && break; [ $i = 10 ] && { echo "::error::first git pull failed"; exit 1; }; sleep 30; done
           while :; do
             now=$(date +%s); left=$(( 1800 - (now - 1080) % 1800 ))
@@ -47,6 +48,10 @@ jobs:
               git add raw log
               git commit -qm "Snapshot $(TZ=Asia/Tokyo date +'%Y-%m-%d %H:%M JST')"
               push 3 || echo "::warning::push failed, the next save tries again"
+            fi
+            # Queue the next run once. It waits in the concurrency group and takes over when this one ends.
+            if [ $queued = 0 ] && [ "$GITHUB_REF" = refs/heads/main ]; then
+              GH_TOKEN='${{ github.token }}' timeout 60 gh workflow run snapshot.yml --repo "$GITHUB_REPOSITORY" --ref main && queued=1 || echo "::warning::could not queue the next run, trying again at the next save"
             fi
             next=$(( slot + 1800 )); now=$(date +%s)
             [ $next -gt $end ] && break
